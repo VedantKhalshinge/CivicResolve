@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Link } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -26,7 +26,7 @@ import Staff from "./pages/admin/Staff.jsx";
 
 export default function App() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="botanical-canvas flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1">
         <Routes>
@@ -56,7 +56,20 @@ export default function App() {
           <Route path="/admin/departments" element={<ProtectedRoute roles={["admin"]}><Departments /></ProtectedRoute>} />
           <Route path="/admin/staff" element={<ProtectedRoute roles={["admin"]}><Staff /></ProtectedRoute>} />
 
-          <Route path="*" element={<div className="max-w-xl mx-auto px-6 py-20 text-center text-gray-500">Page not found.</div>} />
+          <Route
+            path="*"
+            element={
+              <div className="max-w-md mx-auto px-6 py-24">
+                <div className="card text-center py-12">
+                  <div className="font-display text-4xl font-bold text-primary/80 mb-2">404</div>
+                  <p className="text-sage-600 text-sm mb-6">This page could not be found.</p>
+                  <Link to="/" className="btn-primary text-sm">
+                    Return Home
+                  </Link>
+                </div>
+              </div>
+            }
+          />
         </Routes>
       </main>
     </div>

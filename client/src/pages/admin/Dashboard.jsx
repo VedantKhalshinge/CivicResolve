@@ -4,10 +4,7 @@ import api from "../../api/axios.js";
 import DashboardCards from "../../components/DashboardCards.jsx";
 import MapView from "../../components/MapView.jsx";
 import NotificationPanel from "../../components/NotificationPanel.jsx";
-
-const MARKER_COLOR = {
-  Resolved: "🟢", Closed: "⚪", "Verification Pending": "🟠",
-};
+import { BuildingIcon, UsersIcon, ChartIcon } from "../../components/Icons.jsx";
 
 export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState(null);
@@ -18,53 +15,95 @@ export default function AdminDashboard() {
     api.get("/complaints").then(({ data }) => setComplaints(data.complaints));
   }, []);
 
-  if (!analytics) return <div className="max-w-7xl mx-auto px-6 py-10 text-gray-400">Loading...</div>;
+  if (!analytics) {
+    return (
+      <div className="page-shell">
+        <div className="card text-center py-16 text-sage-500 text-sm">Loading dashboard…</div>
+      </div>
+    );
+  }
   const { stats, byDepartment } = analytics;
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+    <div className="page-shell">
+      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Central Administration</h1>
-          <p className="text-gray-500 text-sm">System-wide monitoring across all departments</p>
+          <span className="text-xs font-bold uppercase tracking-wider text-eucalyptus-muted">
+            Admin Console
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-sage-900 mt-0.5">
+            Central Administration
+          </h1>
+          <p className="text-sage-600 text-sm mt-1">
+            System-wide monitoring across all departments
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center flex-wrap gap-2.5">
           <NotificationPanel />
-          <Link to="/admin/departments" className="btn-secondary text-sm">Departments</Link>
-          <Link to="/admin/staff" className="btn-secondary text-sm">Manage Staff</Link>
-          <Link to="/admin/analytics" className="btn-primary text-sm">Analytics</Link>
+          <Link to="/admin/departments" className="btn-secondary text-sm px-4 py-2">
+            <BuildingIcon className="w-4 h-4" />
+            Departments
+          </Link>
+          <Link to="/admin/staff" className="btn-secondary text-sm px-4 py-2">
+            <UsersIcon className="w-4 h-4" />
+            Staff
+          </Link>
+          <Link to="/admin/analytics" className="btn-primary text-sm px-4 py-2">
+            <ChartIcon className="w-4 h-4" />
+            Analytics
+          </Link>
         </div>
       </div>
 
       <DashboardCards
         cards={[
-          { label: "Total Complaints", value: stats.total },
-          { label: "Pending", value: stats.pending, color: "#F5A623" },
-          { label: "In Progress", value: stats.inProgress, color: "#3B82F6" },
-          { label: "Resolved", value: stats.resolved, color: "#0B6E4F" },
-          { label: "Overdue", value: stats.overdue, color: "#DC2626" },
-          { label: "Avg Resolution (hrs)", value: stats.avgResolutionHours },
-          { label: "Satisfaction", value: stats.citizenSatisfaction ?? "—" },
-          { label: "Departments", value: byDepartment.length },
+          { label: "Total Complaints", value: stats.total, color: "#234E34" },
+          { label: "Pending", value: stats.pending, color: "#B87A3D" },
+          { label: "In Progress", value: stats.inProgress, color: "#45727B" },
+          { label: "Resolved", value: stats.resolved, color: "#3B7A4D" },
+          { label: "Overdue", value: stats.overdue, color: "#A84A3E" },
+          { label: "Avg Resolution (hrs)", value: stats.avgResolutionHours, color: "#5E8C62" },
+          { label: "Satisfaction", value: stats.citizenSatisfaction ?? "—", color: "#B87A3D" },
+          { label: "Departments", value: byDepartment.length, color: "#234E34" },
         ]}
       />
 
-      <div className="grid md:grid-cols-3 gap-4 my-6">
-        <div className="card md:col-span-1">
-          <div className="font-semibold mb-3">Department Performance</div>
-          <div className="space-y-2">
-            {byDepartment.map((d) => (
-              <div key={d.name} className="flex justify-between text-sm">
-                <span>{d.name}</span>
-                <span className="text-gray-500">{d.resolved}/{d.count} resolved</span>
-              </div>
-            ))}
+      <div className="grid lg:grid-cols-3 gap-5 mt-6">
+        <div className="card lg:col-span-1">
+          <div className="font-display font-semibold text-sage-900 mb-4">
+            Department Performance
+          </div>
+          <div className="space-y-3">
+            {byDepartment.map((d) => {
+              const pct = d.count ? Math.round((d.resolved / d.count) * 100) : 0;
+              return (
+                <div key={d.name} className="space-y-1.5">
+                  <div className="flex justify-between text-sm">
+                    <span className="font-medium text-sage-800">{d.name}</span>
+                    <span className="text-sage-500 text-xs tabular">
+                      {d.resolved}/{d.count} resolved
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-sage-200/70 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-primary-light transition-all duration-300"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-        <div className="card md:col-span-2 p-0 overflow-hidden">
+
+        <div className="card lg:col-span-2 p-3">
           <MapView
-            markers={complaints.map((c) => ({ lat: c.location.lat, lng: c.location.lng, label: `${c.complaintId} — ${c.status} (${c.priority})` }))}
-            height={320}
+            markers={complaints.map((c) => ({
+              lat: c.location.lat,
+              lng: c.location.lng,
+              label: `${c.complaintId} — ${c.status} (${c.priority})`,
+            }))}
+            height={360}
           />
         </div>
       </div>

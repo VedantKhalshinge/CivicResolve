@@ -14,6 +14,10 @@ A full-stack MERN application (internally scaffolded as `civicai`) for citizens 
 
 ## Features
 
+- **UI/UX Design — Calm Botanical Civic Minimalism**
+  - Frosted glass-style translucent cards over a lush eucalyptus-and-fern botanical background (`client/public/images/eucalyptus-bg.jpg`)
+  - Forest-green and leaf-green primary palette (`#234E34`, `#3B7A4D`, `#5E8C62`, `#8FAF8A`), rounded pill controls, and **Times New Roman** typography across all portals, forms, tables, and Chart.js visualizations
+  - Lightweight custom SVG icon set (`client/src/components/Icons.jsx`) and responsive mobile navigation drawer
 - **Citizen Portal**
   - Register/login and language selection (13 Indian languages wired via `react-i18next` — `en`, `hi`, and `mr` fully translated, the rest registered and ready to populate)
   - Personal dashboard and full reporting flow (photo upload or camera capture → GPS detection with an editable Leaflet map → AI analysis confirmation → submit)
@@ -60,9 +64,10 @@ CivicResolve/
 │   ├── workflows/ci.yml       GitHub Actions CI (client build + server syntax check)
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── client/                    React (Vite + Tailwind CSS) frontend
+│   ├── public/images/         Botanical eucalyptus background wallpaper
 │   ├── src/
 │   │   ├── api/               Axios client with auth interceptor
-│   │   ├── components/        Navbar, StatusBadge, MapView (Leaflet), ComplaintTable, etc.
+│   │   ├── components/        Navbar, Icons, StatusBadge, MapView (Leaflet), ComplaintTable, etc.
 │   │   ├── context/           AuthContext (JWT session, role-based routing)
 │   │   ├── i18n/              react-i18next config + locale JSON files (en/hi/mr)
 │   │   └── pages/             Landing, auth, and citizen/officer/worker/admin portals

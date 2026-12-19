@@ -11,36 +11,63 @@ L.Icon.Default.mergeOptions({
 });
 
 function ClickHandler({ onSelect }) {
-  useMapEvents({ click(e) { onSelect?.(e.latlng); } });
+  useMapEvents({
+    click(e) {
+      onSelect?.(e.latlng);
+    },
+  });
   return null;
 }
 
-// Single-marker, editable map used in the citizen report flow (drag or click to adjust GPS)
 export default function MapView({ lat, lng, onChange, height = 300, markers }) {
+  const tileUrl =
+    import.meta.env.VITE_MAP_TILE_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+
   if (markers) {
     return (
-      <MapContainer center={[markers[0]?.lat || 21.15, markers[0]?.lng || 79.09]} zoom={12} style={{ height, width: "100%", borderRadius: 12 }}>
-        <TileLayer url={import.meta.env.VITE_MAP_TILE_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"} attribution="&copy; OpenStreetMap contributors" />
-        {markers.map((m, i) => (
-          <Marker key={i} position={[m.lat, m.lng]}>
-            <Popup>{m.label}</Popup>
-          </Marker>
-        ))}
-      </MapContainer>
+      <div className="rounded-2xl overflow-hidden border border-sage-200/80 shadow-inner">
+        <MapContainer
+          center={[markers[0]?.lat || 21.15, markers[0]?.lng || 79.09]}
+          zoom={12}
+          style={{ height, width: "100%" }}
+        >
+          <TileLayer url={tileUrl} attribution="&copy; OpenStreetMap contributors" />
+          {markers.map((m, i) => (
+            <Marker key={i} position={[m.lat, m.lng]}>
+              <Popup>{m.label}</Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </div>
     );
   }
 
   return (
-    <MapContainer center={[lat || 21.1458, lng || 79.0882]} zoom={15} style={{ height, width: "100%", borderRadius: 12 }}>
-      <TileLayer url={import.meta.env.VITE_MAP_TILE_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"} attribution="&copy; OpenStreetMap contributors" />
-      {onChange && <ClickHandler onSelect={(latlng) => onChange(latlng.lat, latlng.lng)} />}
-      {lat && lng && (
-        <Marker
-          position={[lat, lng]}
-          draggable={!!onChange}
-          eventHandlers={onChange ? { dragend: (e) => { const p = e.target.getLatLng(); onChange(p.lat, p.lng); } } : {}}
-        />
-      )}
-    </MapContainer>
+    <div className="rounded-2xl overflow-hidden border border-sage-200/80 shadow-inner">
+      <MapContainer
+        center={[lat || 21.1458, lng || 79.0882]}
+        zoom={15}
+        style={{ height, width: "100%" }}
+      >
+        <TileLayer url={tileUrl} attribution="&copy; OpenStreetMap contributors" />
+        {onChange && <ClickHandler onSelect={(latlng) => onChange(latlng.lat, latlng.lng)} />}
+        {lat && lng && (
+          <Marker
+            position={[lat, lng]}
+            draggable={!!onChange}
+            eventHandlers={
+              onChange
+                ? {
+                    dragend: (e) => {
+                      const p = e.target.getLatLng();
+                      onChange(p.lat, p.lng);
+                    },
+                  }
+                : {}
+            }
+          />
+        )}
+      </MapContainer>
+    </div>
   );
 }

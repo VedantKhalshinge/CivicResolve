@@ -2,9 +2,202 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body { @apply bg-gray-50 text-gray-900; }
-.btn-primary { @apply bg-primary hover:bg-primary-dark text-white font-medium px-4 py-2 rounded-lg transition-colors; }
-.btn-secondary { @apply bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-4 py-2 rounded-lg transition-colors; }
-.card { @apply bg-white rounded-xl shadow-sm border border-gray-100 p-5; }
-.input { @apply w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary; }
-.label { @apply block text-sm font-medium text-gray-700 mb-1; }
+@layer base {
+  :root {
+    --forest-primary: #234e34;
+    --forest-hover: #183724;
+    --forest-mid: #3b7a4d;
+    --eucalyptus-sage: #5e8c62;
+    --eucalyptus-mist: #c8dbc5;
+    --botanical-ink: #172517;
+    --botanical-muted: #426341;
+  }
+
+  html {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    color: var(--botanical-ink);
+    background-color: #c8dbc5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body, button, input, select, textarea {
+    font-family: "Times New Roman", Times, Georgia, serif;
+  }
+
+  body {
+    min-height: 100vh;
+    color: #172517;
+    background-color: #c8dbc5;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    letter-spacing: -0.01em;
+    color: #152417;
+  }
+
+  ::selection {
+    background-color: rgba(59, 122, 77, 0.24);
+    color: #152417;
+  }
+}
+
+/* Fixed lush leaf-green botanical eucalyptus canvas behind frosted glass surfaces */
+.botanical-canvas {
+  position: relative;
+  min-height: 100vh;
+}
+
+.botanical-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-color: #b7ceb4;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 15% 15%, rgba(110, 148, 114, 0.20) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 60% at 85% 85%, rgba(78, 117, 84, 0.18) 0%, transparent 65%),
+    url("/images/eucalyptus-bg.jpg?v=2");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.botanical-canvas::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    160deg,
+    rgba(235, 244, 232, 0.24) 0%,
+    rgba(218, 234, 214, 0.14) 50%,
+    rgba(202, 224, 198, 0.26) 100%
+  );
+  pointer-events: none;
+}
+
+@layer components {
+  /* Crisp frosted glass card contrasting beautifully over lush leaf green */
+  .card {
+    background: rgba(250, 253, 249, 0.80);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    @apply rounded-3xl shadow-glass p-6 transition-all duration-200;
+  }
+
+  .card-hover {
+    @apply card hover:bg-[#f9fcf8]/[0.88] hover:shadow-glass-hover hover:-translate-y-0.5;
+  }
+
+  .glass-subtle {
+    background: rgba(244, 249, 242, 0.66);
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    border: 1px solid rgba(200, 219, 197, 0.8);
+    @apply rounded-2xl;
+  }
+
+  .glass-strong {
+    background: rgba(250, 253, 249, 0.90);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    @apply rounded-3xl shadow-glass;
+  }
+
+  /* Pill buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark active:scale-[0.985] text-white font-semibold px-5 py-2.5 rounded-full shadow-btn-forest transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/35 focus:ring-offset-2 focus:ring-offset-sage-50 disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none;
+  }
+
+  .btn-secondary {
+    background: rgba(249, 252, 248, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    @apply inline-flex items-center justify-center gap-2 border border-sage-200 hover:border-eucalyptus hover:bg-white active:scale-[0.985] text-sage-800 font-semibold px-5 py-2.5 rounded-full shadow-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/25 disabled:opacity-55 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 text-sage-700 hover:text-primary hover:bg-sage-100/80 font-medium px-3.5 py-2 rounded-full transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/20;
+  }
+
+  /* Form controls */
+  .input {
+    background: rgba(255, 255, 255, 0.86);
+    @apply w-full border border-sage-200 rounded-xl px-3.5 py-2.5 text-sm text-sage-900 placeholder:text-sage-400 transition-all duration-150 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary/60;
+  }
+
+  .label {
+    @apply block text-xs font-bold uppercase tracking-wider text-sage-700 mb-1.5;
+  }
+
+  /* Page container rhythm */
+  .page-shell {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10;
+  }
+
+  .eyebrow-pill {
+    background: rgba(249, 252, 248, 0.80);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    @apply inline-flex items-center gap-2 border border-white/80 text-primary text-xs font-semibold tracking-wide px-3.5 py-1.5 rounded-full shadow-sm;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+/* Harmonized Leaflet map framing */
+.leaflet-container {
+  font-family: "Times New Roman", Times, Georgia, serif !important;
+  background: #e1ece0 !important;
+  border-radius: 1rem;
+  z-index: 10;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(249, 252, 248, 0.90) !important;
+  color: #234e34 !important;
+  border-color: #c8dbc5 !important;
+  backdrop-filter: blur(8px);
+}
+
+.leaflet-control-zoom a:hover {
+  background: #ffffff !important;
+  color: #183724 !important;
+}
+
+/* Refined leaf-green thin scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(200, 219, 197, 0.35);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(88, 127, 86, 0.50);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(35, 78, 52, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -6,6 +6,7 @@ import DashboardCards from "../../components/DashboardCards.jsx";
 import ComplaintTable from "../../components/ComplaintTable.jsx";
 import MapView from "../../components/MapView.jsx";
 import NotificationPanel from "../../components/NotificationPanel.jsx";
+import { TableIcon, MapIcon, UsersIcon, FileTextIcon } from "../../components/Icons.jsx";
 
 export default function OfficerDashboard() {
   const { user } = useAuth();
@@ -17,64 +18,145 @@ export default function OfficerDashboard() {
     const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
     api.get("/complaints", { params }).then(({ data }) => setComplaints(data.complaints));
   };
-  useEffect(() => { load(); }, [filters]);
+  useEffect(() => {
+    load();
+  }, [filters]);
 
   const counts = {
     total: complaints.length,
     new: complaints.filter((c) => c.status === "Submitted").length,
     highPriority: complaints.filter((c) => ["High", "Critical"].includes(c.priority)).length,
-    inProgress: complaints.filter((c) => ["Worker Assigned", "Work in Progress"].includes(c.status)).length,
+    inProgress: complaints.filter((c) => ["Worker Assigned", "Work in Progress"].includes(c.status))
+      .length,
     resolved: complaints.filter((c) => ["Resolved", "Closed"].includes(c.status)).length,
-    overdue: complaints.filter((c) => c.deadline && new Date(c.deadline) < new Date() && !["Resolved", "Closed"].includes(c.status)).length,
+    overdue: complaints.filter(
+      (c) =>
+        c.deadline && new Date(c.deadline) < new Date() && !["Resolved", "Closed"].includes(c.status)
+    ).length,
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+    <div className="page-shell">
+      <div className="card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Officer Dashboard</h1>
-          <p className="text-gray-500 text-sm">{user?.department?.name || "Department"} · {user?.name}</p>
+          <span className="text-xs font-bold uppercase tracking-wider text-eucalyptus-muted">
+            Officer Portal
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-sage-900 mt-0.5">
+            Officer Dashboard
+          </h1>
+          <p className="text-sage-600 text-sm mt-1">
+            {user?.department?.name || "Department"} · {user?.name}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center flex-wrap gap-2.5">
           <NotificationPanel />
-          <Link to="/officer/workers" className="btn-secondary text-sm">Worker Assignment</Link>
-          <Link to="/officer/reports" className="btn-secondary text-sm">Reports</Link>
+          <Link to="/officer/workers" className="btn-secondary text-sm px-4 py-2">
+            <UsersIcon className="w-4 h-4" />
+            Workers
+          </Link>
+          <Link to="/officer/reports" className="btn-secondary text-sm px-4 py-2">
+            <FileTextIcon className="w-4 h-4" />
+            Reports
+          </Link>
         </div>
       </div>
 
       <DashboardCards
         cards={[
-          { label: "Total", value: counts.total },
-          { label: "New", value: counts.new, color: "#3B82F6" },
-          { label: "High Priority", value: counts.highPriority, color: "#DC2626" },
-          { label: "In Progress", value: counts.inProgress, color: "#F5A623" },
-          { label: "Resolved", value: counts.resolved, color: "#0B6E4F" },
-          { label: "Overdue", value: counts.overdue, color: "#DC2626" },
+          { label: "Total", value: counts.total, color: "#234E34" },
+          { label: "New", value: counts.new, color: "#45727B" },
+          { label: "High Priority", value: counts.highPriority, color: "#A84A3E" },
+          { label: "In Progress", value: counts.inProgress, color: "#B87A3D" },
+          { label: "Resolved", value: counts.resolved, color: "#3B7A4D" },
+          { label: "Overdue", value: counts.overdue, color: "#A84A3E" },
         ]}
       />
 
-      <div className="flex flex-wrap items-center gap-2 my-6">
-        <input className="input max-w-xs" placeholder="Search ID / location / keyword" value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} />
-        <select className="input max-w-[160px]" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
+      <div className="card p-4 my-6 flex flex-wrap items-center gap-3">
+        <input
+          className="input sm:max-w-xs"
+          placeholder="Search ID / location / keyword"
+          value={filters.search}
+          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+        />
+        <select
+          className="input sm:max-w-[180px]"
+          value={filters.status}
+          onChange={(e) => setFilters({ ...filters, status: e.target.value })}
+        >
           <option value="">All statuses</option>
-          {["Submitted", "Under Review", "Assigned to Officer", "Worker Assigned", "Work in Progress", "Work Completed", "Verification Pending", "Resolved", "Closed"].map((s) => (
-            <option key={s} value={s}>{s}</option>
+          {[
+            "Submitted",
+            "Under Review",
+            "Assigned to Officer",
+            "Worker Assigned",
+            "Work in Progress",
+            "Work Completed",
+            "Verification Pending",
+            "Resolved",
+            "Closed",
+          ].map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
         </select>
-        <select className="input max-w-[140px]" value={filters.priority} onChange={(e) => setFilters({ ...filters, priority: e.target.value })}>
+        <select
+          className="input sm:max-w-[150px]"
+          value={filters.priority}
+          onChange={(e) => setFilters({ ...filters, priority: e.target.value })}
+        >
           <option value="">All priorities</option>
-          {["Low", "Medium", "High", "Critical"].map((p) => <option key={p} value={p}>{p}</option>)}
+          {["Low", "Medium", "High", "Critical"].map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
         </select>
-        <div className="ml-auto flex gap-2">
-          <button onClick={() => setView("table")} className={`btn-secondary text-sm ${view === "table" && "bg-primary/10 border-primary"}`}>Table</button>
-          <button onClick={() => setView("map")} className={`btn-secondary text-sm ${view === "map" && "bg-primary/10 border-primary"}`}>Map</button>
+
+        {/* Segmented toggle */}
+        <div className="sm:ml-auto inline-flex p-1 rounded-full bg-sage-100/90 border border-sage-200/70">
+          <button
+            type="button"
+            onClick={() => setView("table")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              view === "table"
+                ? "bg-white text-primary shadow-sm"
+                : "text-sage-600 hover:text-sage-900"
+            }`}
+          >
+            <TableIcon className="w-3.5 h-3.5" />
+            Table
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("map")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              view === "map"
+                ? "bg-white text-primary shadow-sm"
+                : "text-sage-600 hover:text-sage-900"
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            Map
+          </button>
         </div>
       </div>
 
       {view === "table" ? (
         <ComplaintTable complaints={complaints} basePath="/officer/complaints" />
       ) : (
-        <MapView markers={complaints.map((c) => ({ lat: c.location.lat, lng: c.location.lng, label: `${c.complaintId} — ${c.status}` }))} height={480} />
+        <div className="card p-3">
+          <MapView
+            markers={complaints.map((c) => ({
+              lat: c.location.lat,
+              lng: c.location.lng,
+              label: `${c.complaintId} — ${c.status}`,
+            }))}
+            height={480}
+          />
+        </div>
       )}
     </div>
   );
