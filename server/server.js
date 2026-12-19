@@ -17,22 +17,70 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 
 dotenv.config();
-await connectDB();
 
 const app = express();
 
+// Trust Vercel / reverse-proxy headers so rate limiting reads real client IPs
+app.set("trust proxy", 1);
+
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "*", credentials: true }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.length === 0) return callback(null, true);
+      const cleanOrigin = origin.replace(/\/$/, "");
+      if (allowedOrigins.includes(cleanOrigin)) return callback(null, true);
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(mongoSanitize());
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 // Rate limit: generous for reads, applied globally to the API surface
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 500, standardHeaders: true, legacyHeaders: false });
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 500,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 app.use("/api", limiter);
 
-app.get("/api/health", (req, res) => res.json({ status: "ok", timestamp: new Date().toISOString() }));
+// Root & health endpoints (do not require DB so platform health checks stay fast)
+app.get("/", (req, res) =>
+  res.json({
+    service: "CivicResolve API",
+    status: "ok",
+    health: "/api/health",
+  })
+);
+
+app.get("/api/health", (req, res) =>
+  res.json({
+    status: "ok",
+    dbConfigured: Boolean(process.env.MONGO_URI),
+    timestamp: new Date().toISOString(),
+  })
+);
+
+// Ensure MongoDB is connected before handling API routes (serverless-safe cached pool)
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(err.statusCode || 500);
+    next(err);
+  }
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/complaints", complaintRoutes);
@@ -44,5 +92,17 @@ app.use("/api/reports", reportRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`CivicAI server running on port ${PORT}`));
+// Local development server; Vercel imports the default-exported Express app directly
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => console.log(`CivicAI server running on port ${PORT}`));
+    })
+    .catch((err) => {
+      console.error(`Failed to start server: ${err.message}`);
+      process.exit(1);
+    });
+}
+
+export default app;
