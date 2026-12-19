@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables & secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Build outputs
+dist/
+build/
+client/dist/
+client/build/
+.vite/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime / temp / uploads
+uploads/
+tmp/
+temp/
+*.tmp
+*.pid
+*.seed
+*.pid.lock
+coverage/
+.cache/
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# Editor / IDE directories
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db

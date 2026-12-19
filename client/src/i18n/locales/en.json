@@ -1,0 +1,36 @@
+{
+  "app_name": "CivicAI",
+  "tagline": "AI-Powered Civic Problem Reporting and Management",
+  "nav": { "home": "Home", "login": "Login", "register": "Register", "track": "Track Complaint", "report": "Report a Problem", "logout": "Logout" },
+  "landing": {
+    "hero_title": "See a civic problem? Report it in seconds.",
+    "hero_subtitle": "Upload a photo, our AI identifies the issue, routes it to the right department, and you track it end-to-end.",
+    "report_btn": "Report a Problem",
+    "track_btn": "Track Complaint",
+    "how_ai_title": "How the AI works",
+    "how_ai_body": "Snap a photo of a pothole, garbage pile, broken streetlight, or any civic issue. Our AI vision model classifies the problem, estimates severity, and routes it automatically to the correct municipal department.",
+    "categories_title": "Supported problem categories",
+    "how_it_works_title": "How it works",
+    "step1": "Capture & Upload", "step1_body": "Take a photo and describe the issue in your language.",
+    "step2": "AI Analysis", "step2_body": "Our AI classifies the problem and sets a priority.",
+    "step3": "Track Progress", "step3_body": "Follow your complaint from submission to resolution.",
+    "step4": "Confirm & Rate", "step4_body": "Verify the fix and rate your experience.",
+    "stats_title": "Platform statistics"
+  },
+  "auth": { "login": "Login", "register": "Register", "email": "Email", "password": "Password", "name": "Full Name", "phone": "Phone", "select_language": "Select your language", "continue": "Continue" },
+  "dashboard": {
+    "total": "Total Complaints", "pending": "Pending", "in_progress": "In Progress", "resolved": "Resolved",
+    "report_new": "Report New Problem", "recent": "Recent Complaints", "notifications": "Notifications"
+  },
+  "report": {
+    "upload_image": "Upload a photo", "use_camera": "Use camera", "description": "Describe the problem",
+    "detect_location": "Detect my location", "analyze": "Analyze with AI", "confirm": "Confirm & Submit",
+    "category": "Detected Category", "confidence": "AI Confidence", "priority": "Priority", "department": "Department",
+    "original_description": "Original Description", "english_translation": "English Translation"
+  },
+  "status": {
+    "Submitted": "Submitted", "Under Review": "Under Review", "Assigned to Officer": "Assigned to Officer",
+    "Worker Assigned": "Worker Assigned", "Work in Progress": "Work in Progress", "Work Completed": "Work Completed",
+    "Verification Pending": "Verification Pending", "Resolved": "Resolved", "Closed": "Closed", "Reopened": "Reopened"
+  }
+}

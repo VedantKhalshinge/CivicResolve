@@ -1,0 +1,11 @@
+CivicResolve
+Copyright (c) 2026 Vedant Khalshinge. All rights reserved.
+
+This repository contains proprietary source code and documentation belonging to
+Vedant Khalshinge. See the LICENSE file for full terms.
+
+Third-Party Open-Source Software & Services:
+This project integrates third-party open-source packages and external APIs,
+including React, Vite, Tailwind CSS, Express, Mongoose, Chart.js, Leaflet,
+i18next, Cloudinary, Google Gemini, and OpenStreetMap tiles. Each third-party
+component remains subject to its own respective license and terms of service.

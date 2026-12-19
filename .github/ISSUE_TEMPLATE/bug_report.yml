@@ -1,0 +1,48 @@
+name: Bug report
+description: Report an issue or unexpected behavior in CivicResolve
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: A clear summary of what went wrong.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Citizen Portal
+        - Officer Portal
+        - Worker Portal
+        - Admin Portal
+        - Backend API
+        - AI Classification / Uploads
+        - Localization (i18n)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Log in as ...
+        2. Navigate to ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots / Error Logs
+      description: Do not include API keys, passwords, or `.env` contents.
