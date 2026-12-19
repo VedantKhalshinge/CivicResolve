@@ -34,7 +34,7 @@ export default function NotificationPanel() {
   };
 
   return (
-    <div className="relative" ref={panelRef}>
+    <div className="relative z-40" ref={panelRef}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -51,7 +51,7 @@ export default function NotificationPanel() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 glass-strong max-h-96 overflow-y-auto z-50">
+        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 glass-strong bg-white/95 max-h-96 overflow-y-auto z-[120] shadow-xl">
           <div className="flex items-center justify-between px-4 py-3 border-b border-sage-200/70">
             <span className="font-display font-semibold text-sm text-sage-900">
               Notifications

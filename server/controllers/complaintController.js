@@ -87,6 +87,44 @@ export const createComplaint = asyncHandler(async (req, res) => {
     throw new Error("Invalid department");
   }
 
+  // Duplicate/repeated-complaint detection BEFORE creating a new complaint:
+  // same department + same category + unresolved + same location (within 60m GPS or same address)
+  const normalizedAddress = (address || "").trim().toLowerCase();
+  const candidates = await Complaint.find({
+    department: department._id,
+    aiCategory,
+    status: { $nin: [COMPLAINT_STATUS.RESOLVED, COMPLAINT_STATUS.CLOSED] },
+    createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+  })
+    .select("_id complaintId status aiCategory location createdAt")
+    .sort({ createdAt: -1 });
+
+  const existingDuplicate = candidates.find((c) => {
+    const withinRadius =
+      distanceInMeters(c.location.lat, c.location.lng, Number(lat), Number(lng)) <=
+      DUPLICATE_RADIUS_METERS;
+    const sameAddress =
+      normalizedAddress &&
+      (c.location?.address || "").trim().toLowerCase() === normalizedAddress;
+    return withinRadius || sameAddress;
+  });
+
+  if (existingDuplicate) {
+    return res.status(409).json({
+      success: false,
+      duplicate: true,
+      message: `This complaint has already been reported (${existingDuplicate.complaintId}).`,
+      existingComplaint: {
+        _id: existingDuplicate._id,
+        complaintId: existingDuplicate.complaintId,
+        status: existingDuplicate.status,
+        aiCategory: existingDuplicate.aiCategory,
+        address: existingDuplicate.location?.address,
+        createdAt: existingDuplicate.createdAt,
+      },
+    });
+  }
+
   const complaintId = await generateComplaintId();
 
   const complaint = await Complaint.create({
@@ -113,28 +151,6 @@ export const createComplaint = asyncHandler(async (req, res) => {
     actorRole: "citizen",
     comment: "Complaint submitted by citizen",
   });
-
-  // Duplicate/repeated-complaint detection via GPS proximity + same category
-  const nearby = await Complaint.find({
-    department: department._id,
-    aiCategory,
-    _id: { $ne: complaint._id },
-    createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
-  }).select("_id location relatedComplaints");
-
-  const related = nearby.filter(
-    (c) => distanceInMeters(c.location.lat, c.location.lng, lat, lng) <= DUPLICATE_RADIUS_METERS
-  );
-  if (related.length > 0) {
-    const relatedIds = related.map((c) => c._id);
-    complaint.relatedComplaints = relatedIds;
-    complaint.duplicateOf = related[0]._id;
-    await complaint.save();
-    await Complaint.updateMany(
-      { _id: { $in: relatedIds } },
-      { $addToSet: { relatedComplaints: complaint._id } }
-    );
-  }
 
   res.status(201).json({ success: true, complaint });
 });
@@ -239,23 +255,30 @@ export const assignOfficer = asyncHandler(async (req, res) => {
 // Officer: assign a worker from their department
 export const assignWorker = asyncHandler(async (req, res) => {
   const { workerId, instructions, deadline } = req.body;
+  if (!workerId) {
+    res.status(400);
+    throw new Error("Worker is required");
+  }
   const complaint = await getDeptComplaintOr404(req);
 
+  const isReopened = complaint.status === COMPLAINT_STATUS.REOPENED;
   complaint.assignedWorker = workerId;
-  complaint.workInstructions = instructions;
+  if (instructions) complaint.workInstructions = instructions;
   if (deadline) complaint.deadline = deadline;
 
   await transitionStatus({
     complaint,
     newStatus: COMPLAINT_STATUS.WORKER_ASSIGNED,
     actor: req.user,
-    comment: `Worker assigned: ${instructions || ""}`,
+    comment: isReopened
+      ? `Reopened task assigned to worker${instructions ? `: ${instructions}` : ""}`
+      : `Worker assigned: ${instructions || ""}`,
   });
 
   await Notification.create({
     user: workerId,
     complaint: complaint._id,
-    title: "New task assigned",
+    title: isReopened ? "Reopened task assigned" : "New task assigned",
     message: `You have been assigned complaint ${complaint.complaintId}`,
     type: "assignment",
   });
@@ -364,12 +387,14 @@ export const submitFeedback = asyncHandler(async (req, res) => {
 
 // Officer/Admin: department (or system-wide) complaint listing with filters
 export const listComplaints = asyncHandler(async (req, res) => {
-  const { status, priority, category, from, to, search, overdue } = req.query;
+  const { status, priority, category, department, from, to, search, overdue } = req.query;
   const filter = {};
 
   if (req.user.role === "officer" || req.user.role === "worker") {
     filter.department = req.user.department;
     if (req.user.role === "worker") filter.assignedWorker = req.user._id;
+  } else if (department) {
+    filter.department = department;
   }
   if (status) filter.status = status;
   if (priority) filter.priority = priority;

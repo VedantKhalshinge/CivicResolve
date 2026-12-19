@@ -26,7 +26,7 @@ export default function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 px-3 sm:px-6 pt-3">
+    <header className="sticky top-0 z-[200] px-3 sm:px-6 pt-3">
       <nav
         className="max-w-7xl mx-auto rounded-full px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between transition-all"
         style={{

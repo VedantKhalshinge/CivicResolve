@@ -136,7 +136,7 @@ export default function OfficerComplaintDetail() {
         </div>
       )}
 
-      {complaint.status === "Assigned to Officer" && (
+      {(complaint.status === "Assigned to Officer" || complaint.status === "Reopened") && (
         <div className="card space-y-3">
           <div className="font-display font-semibold text-sage-900">Assign Worker</div>
           <select

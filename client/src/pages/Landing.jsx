@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LanguageSelector from "../components/LanguageSelector.jsx";
+import { ParallaxHero } from "@/components/ui/wilderness";
 import {
   LeafMark,
   ArrowRightIcon,
@@ -27,7 +28,7 @@ const SNAPSHOT_STATS = [
   { label: "Complaints Resolved", value: "12,480+" },
   { label: "Avg. Resolution Time", value: "3.2 days" },
   { label: "Departments Onboarded", value: "18" },
-  { label: "Languages Supported", value: "13" },
+  { label: "Languages Supported", value: "3" },
 ];
 
 export default function Landing() {
@@ -35,63 +36,71 @@ export default function Landing() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-16">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div className="lg:col-span-7">
-            <div className="card p-7 sm:p-10">
-              <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-wide px-3.5 py-1.5 rounded-full mb-5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-light" aria-hidden="true" />
-                AI-Powered · Multilingual · Real-time Tracking
-              </span>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold leading-[1.12] tracking-tight text-sage-900 mb-5">
-                {t("landing.hero_title")}
-              </h1>
-              <p className="text-sage-700 text-lg leading-relaxed max-w-xl mb-8">
-                {t("landing.hero_subtitle")}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/register" className="btn-primary text-sm sm:text-base px-6 py-3">
-                  {t("landing.report_btn")}
-                  <ArrowRightIcon className="w-4 h-4" />
-                </Link>
-                <Link to="/track" className="btn-secondary text-sm sm:text-base px-6 py-3">
-                  {t("landing.track_btn")}
-                </Link>
+      {/* Hero — Interactive Wilderness Parallax Stage */}
+      <ParallaxHero
+        title="CIVIC"
+        className="-mt-[68px] sm:-mt-[76px] pt-28 sm:pt-32 pb-16 min-h-[92vh] flex items-center"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7">
+              <div className="card p-7 sm:p-10">
+                <span className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-wide px-3.5 py-1.5 rounded-full mb-5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-light" aria-hidden="true" />
+                  AI-Powered · Multilingual · Real-time Tracking
+                </span>
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold leading-[1.12] tracking-tight text-sage-900 mb-5">
+                  {t("landing.hero_title")}
+                </h1>
+                <p className="text-sage-700 text-lg leading-relaxed max-w-xl mb-8">
+                  {t("landing.hero_subtitle")}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link to="/register" className="btn-primary text-sm sm:text-base px-6 py-3">
+                    {t("landing.report_btn")}
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </Link>
+                  <Link to="/track" className="btn-secondary text-sm sm:text-base px-6 py-3">
+                    {t("landing.track_btn")}
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-5">
-            <div className="card p-6 sm:p-8">
-              <div className="flex items-center justify-between mb-5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-sage-600">
-                  Live Platform Snapshot
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary-light" aria-hidden="true" />
-                  Active
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-3.5">
-                {SNAPSHOT_STATS.map((s) => (
-                  <div
-                    key={s.label}
-                    className="glass-subtle p-4 transition-colors hover:bg-white/75"
-                  >
-                    <div className="font-display text-2xl sm:text-[1.7rem] font-bold text-primary tabular">
-                      {s.value}
-                    </div>
-                    <div className="text-xs text-sage-600 mt-1.5 leading-snug">
-                      {s.label}
-                    </div>
+            <div className="lg:col-span-5">
+              <div className="card p-6 sm:p-8">
+                <div className="flex items-center justify-between mb-5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-sage-600">
+                    Live Platform Snapshot
                   </div>
-                ))}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary bg-primary/10 px-2.5 py-1 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary-light" aria-hidden="true" />
+                    Active
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3.5">
+                  {SNAPSHOT_STATS.map((s) => (
+                    <div
+                      key={s.label}
+                      className="glass-subtle p-4 transition-colors hover:bg-white/75"
+                    >
+                      <div className="font-display text-2xl sm:text-[1.7rem] font-bold text-primary tabular">
+                        {s.value}
+                      </div>
+                      <div className="text-xs text-sage-600 mt-1.5 leading-snug">
+                        {s.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </ParallaxHero>
+
+      {/* Soft atmospheric spacer below parallax hero */}
+      <div className="h-10 sm:h-14" aria-hidden="true" />
 
       {/* How AI works */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -166,7 +175,7 @@ export default function Landing() {
             Available in your language
           </h2>
           <p className="text-sage-600 text-sm sm:text-base mb-6">
-            CivicAI supports major Indian languages across the entire platform.
+            CivicAI supports English, Hindi, and Marathi across the entire platform.
           </p>
           <LanguageSelector />
         </div>

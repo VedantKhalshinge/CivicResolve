@@ -19,7 +19,7 @@ A full-stack MERN application (internally scaffolded as `civicai`) for citizens 
   - Forest-green and leaf-green primary palette (`#234E34`, `#3B7A4D`, `#5E8C62`, `#8FAF8A`), rounded pill controls, and **Times New Roman** typography across all portals, forms, tables, and Chart.js visualizations
   - Lightweight custom SVG icon set (`client/src/components/Icons.jsx`) and responsive mobile navigation drawer
 - **Citizen Portal**
-  - Register/login and language selection (13 Indian languages wired via `react-i18next` — `en`, `hi`, and `mr` fully translated, the rest registered and ready to populate)
+  - Register/login and language selection (English, Hindi, and Marathi via `react-i18next`)
   - Personal dashboard and full reporting flow (photo upload or camera capture → GPS detection with an editable Leaflet map → AI analysis confirmation → submit)
   - Complaint tracking with full status timeline
   - Citizen verification of completed work, reopen-with-reason, and star rating + feedback
@@ -192,7 +192,6 @@ Base path: `/api` (health check at `GET /api/health`)
 ## Production Readiness Roadmap
 
 Before deploying to production, consider completing:
-- Remaining 10 Indian-language JSON locale files under `client/src/i18n/locales/` (copy `en.json` keys and translate)
 - Automated unit/integration tests and Zod/Joi request validation schemas in `server/validators/`
 - Overdue-complaint escalation/alerting jobs (e.g., scheduled cron jobs)
 - PDF/CSV export for department reports and a dedicated duplicate-complaint review UI

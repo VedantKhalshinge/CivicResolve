@@ -31,6 +31,7 @@ export default function ReportProblem() {
   const [address, setAddress] = useState("");
   const [analysis, setAnalysis] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [duplicatePopup, setDuplicatePopup] = useState(null);
 
   const currentIdx = STEPS.findIndex((s) => s.id === step);
 
@@ -93,7 +94,12 @@ export default function ReportProblem() {
       toast.success(`Complaint ${data.complaint.complaintId} submitted!`);
       navigate(`/citizen/complaints/${data.complaint._id}`);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Submission failed");
+      if (err.response?.status === 409 && err.response?.data?.duplicate) {
+        setDuplicatePopup(err.response.data);
+        toast.error(err.response.data.message || "Complaint already reported");
+      } else {
+        toast.error(err.response?.data?.message || "Submission failed");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -353,6 +359,72 @@ export default function ReportProblem() {
             >
               {submitting ? "Submitting..." : t("report.confirm")}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Duplicate Complaint Popup */}
+      {duplicatePopup && (
+        <div
+          className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-sage-900/45 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="duplicate-popup-title"
+        >
+          <div className="glass-strong max-w-md w-full p-6 sm:p-7 space-y-4 text-center">
+            <div className="w-12 h-12 rounded-full bg-accent-soft text-accent border border-accent/30 flex items-center justify-center mx-auto font-display font-bold text-xl">
+              !
+            </div>
+            <h2
+              id="duplicate-popup-title"
+              className="font-display text-xl font-bold text-sage-900"
+            >
+              Complaint Already Reported
+            </h2>
+            <p className="text-sm text-sage-700 leading-relaxed">
+              {duplicatePopup.message ||
+                "A similar complaint from this location and department is already active."}
+            </p>
+            {duplicatePopup.existingComplaint && (
+              <div className="glass-subtle p-4 text-left text-sm space-y-1.5">
+                <div className="flex justify-between gap-2">
+                  <span className="text-sage-500">Complaint ID</span>
+                  <span className="font-semibold text-primary tabular">
+                    {duplicatePopup.existingComplaint.complaintId}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-sage-500">Status</span>
+                  <span className="font-medium text-sage-900">
+                    {duplicatePopup.existingComplaint.status}
+                  </span>
+                </div>
+                {duplicatePopup.existingComplaint.address && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-sage-500">Location</span>
+                    <span className="text-sage-800 truncate max-w-[190px]">
+                      {duplicatePopup.existingComplaint.address}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                className="btn-secondary flex-1"
+                onClick={() => setDuplicatePopup(null)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="btn-primary flex-1"
+                onClick={() => navigate("/citizen")}
+              >
+                Go to Dashboard
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -38,7 +38,7 @@ export default function CitizenDashboard() {
 
   return (
     <div className="page-shell">
-      <div className="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="card relative z-30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-eucalyptus-muted">
             Citizen Portal
